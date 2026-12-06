@@ -151,9 +151,9 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .unlockedBy("has_charcoal_block", has(ModBlocks.CHARCOAL_BLOCK)).save(recipeOutput);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.SALT_BLOCK)
-                .requires(ModItems.SALT, 9)
+                .requires(ModItems.SALT, 4)
                 .unlockedBy("has_salt", has(ModItems.SALT)).save(recipeOutput);
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.SALT , 9)
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.SALT , 4)
                 .requires(ModBlocks.SALT_BLOCK, 1)
                 .unlockedBy("has_salt_block", has(ModBlocks.SALT_BLOCK)).save(recipeOutput);
 
@@ -308,7 +308,7 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 .pattern("   ").pattern("TTT").pattern("   ")
                 .define('T', ModBlocks.THATCH)
                 .unlockedBy("has_thatch", has(ModBlocks.THATCH)).save(recipeOutput);
-        
+
         // Drying Rack Recipes
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.OAK_DRYING_RACK)
                 .pattern("   ").pattern("BPB").pattern("   ")
@@ -772,6 +772,11 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
         }
 
         for (ModBlocks.WoodDefinition wood : ModBlocks.WOODS) {
+            boolean isModdedWood = !wood.modId().equals(Progressioned.MOD_ID) && !wood.modId().equals("minecraft");
+            RecipeOutput woodOutput = isModdedWood
+                    ? recipeOutput.withConditions(modLoaded(wood.modId()))
+                    : recipeOutput;
+
             String expectedPrefix = wood.modId().equals(Progressioned.MOD_ID) || wood.modId().equals("minecraft")
                     ? ""
                     : wood.modId() + "_";
@@ -814,28 +819,28 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
 
                     TagKey<Item> postTag = ItemTags.create(ResourceLocation.fromNamespaceAndPath(Progressioned.MOD_ID, tagName));
 
-                    damagingShapelessRecipe(recipeOutput, namePrefix + wood.woodName() + "_posts_to_plank",
+                    damagingShapelessRecipe(woodOutput, namePrefix + wood.woodName() + "_posts_to_plank",
                             new ItemStack(planksItem, 1),
                             List.of(Ingredient.of(postTag)),
                             Ingredient.of(ItemTags.AXES), 1);
                 }
 
                 if (logItem != null && logItem != Items.AIR) {
-                    choppingRecipe(recipeOutput, namePrefix + wood.woodName() + "_log_to_post", Ingredient.of(logItem),
+                    choppingRecipe(woodOutput, namePrefix + wood.woodName() + "_log_to_post", Ingredient.of(logItem),
                             new ItemStack(postBlock.asItem(), 2), 5);
                 }
                 if (woodItem != null && woodItem != Items.AIR) {
-                    choppingRecipe(recipeOutput, namePrefix + wood.woodName() + "_wood_to_post", Ingredient.of(woodItem),
+                    choppingRecipe(woodOutput, namePrefix + wood.woodName() + "_wood_to_post", Ingredient.of(woodItem),
                             new ItemStack(postBlock.asItem(), 2), 5);
                 }
 
                 if (strippedPostBlock != null) {
                     if (strippedLogItem != null && strippedLogItem != Items.AIR) {
-                        choppingRecipe(recipeOutput, namePrefix + wood.strippedWoodName() + "_log_to_post", Ingredient.of(strippedLogItem),
+                        choppingRecipe(woodOutput, namePrefix + wood.strippedWoodName() + "_log_to_post", Ingredient.of(strippedLogItem),
                                 new ItemStack(strippedPostBlock.asItem(), 2), 5);
                     }
                     if (strippedWoodItem != null && strippedWoodItem != Items.AIR) {
-                        choppingRecipe(recipeOutput, namePrefix + wood.strippedWoodName() + "_wood_to_post", Ingredient.of(strippedWoodItem),
+                        choppingRecipe(woodOutput, namePrefix + wood.strippedWoodName() + "_wood_to_post", Ingredient.of(strippedWoodItem),
                                 new ItemStack(strippedPostBlock.asItem(), 2), 5);
                     }
                 }

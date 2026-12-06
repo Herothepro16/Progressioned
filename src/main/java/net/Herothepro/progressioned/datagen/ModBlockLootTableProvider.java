@@ -74,7 +74,8 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.RAW_SILVER_BLOCK.get());
 
         for (DeferredHolder<Block, ? extends Block> entry : ModBlocks.BLOCKS.getEntries()) {
-            if (entry.get() instanceof PostBlock postBlock) {
+            if (entry.get() instanceof PostBlock postBlock
+                    && ModdedPostLootProvider.requiredMod(entry.getId().getPath()) == null) {
                 dropSelf(postBlock);
             }
         }
@@ -83,6 +84,7 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
     @Override
     protected Iterable<Block> getKnownBlocks() {
         return ModBlocks.BLOCKS.getEntries().stream()
+                .filter(entry -> ModdedPostLootProvider.requiredMod(entry.getId().getPath()) == null)
                 .map(entry -> (Block) entry.get())
                 .filter(block -> block != null && block != Blocks.AIR)
                 .collect(Collectors.toList());
